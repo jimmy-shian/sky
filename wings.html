@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光翼位置圖 - 光遇教學網站</title>
+    <link rel="icon" type="image/png" id="favicon">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // 隨機 favicon
+        (function() {
+            const favicons = ['img/sky.png', 'img/sky_2.png', 'img/sky_moom.png'];
+            const randomFavicon = favicons[Math.floor(Math.random() * favicons.length)];
+            document.getElementById('favicon').href = randomFavicon;
+        })();
+    </script>
+    <style>
+        .wings-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .wings-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .wings-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .wings-header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .wings-summary {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .wings-summary h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .wings-total {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 1rem 0;
+        }
+
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .map-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-card:hover {
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .map-card-header {
+            background: linear-gradient(135deg, var(--primary-color), #5e90c4);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .map-card-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .map-card-header .wing-count {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .map-card-body {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .map-card-body p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .map-card-footer {
+            padding: 1rem 1.5rem;
+            background: #f5f7fa;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .map-detail {
+            display: none;
+            margin-top: 3rem;
+            padding: 2rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .map-detail.active {
+            display: block;
+        }
+
+        .map-detail-header {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .map-detail-header h2 {
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+
+        .wing-location {
+            background: #f9f9f9;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .wing-location:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            background: #f0f8ff;
+        }
+        
+        .wing-location.collected {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+        
+        .wing-location-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .wing-location-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+        
+        .wing-location-content {
+            flex: 1;
+        }
+
+        .wing-location h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .wing-location p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .back-button {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .wings-container {
+                padding: 1rem;
+            }
+
+            .wings-header h1 {
+                font-size: 2rem;
+            }
+
+            .map-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading 覆蓋層 -->
+    <div id="loadingOverlay" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        backdrop-filter: blur(5px);
+    ">
+        <div style="text-align: center; color: white;">
+            <div style="
+                width: 60px;
+                height: 60px;
+                border: 5px solid rgba(255, 255, 255, 0.3);
+                border-top-color: white;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 1.5rem;
+            "></div>
+            <p style="font-size: 1.2rem; margin: 0; font-weight: 500;">正在載入...</p>
+            <p style="font-size: 0.9rem; margin: 0.5rem 0 0; opacity: 0.8;">請稍候</p>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+
+    <!-- 光翼位置內容 -->
+    <div class="wings-container">
+        <div class="wings-header">
+            <h1><i class="fas fa-feather-alt"></i> 光翼位置圖</h1>
+            <p>收集光翼，提升你的斗篷等級</p>
+            <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">
+                <i class="fas fa-info-circle"></i> 資料來源：<a href="https://9-bit.jp/skygold/" target="_blank" style="color: var(--primary-color);">日本 Sky攻略網站 (9-bit.jp)</a>
+            </p>
+        </div>
+
+        <div class="wings-summary">
+            <h2>光翼獲取方式</h2>
+            <table style="width: 100%; max-width: 600px; margin: 1.5rem auto; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <thead>
+                    <tr style="background: linear-gradient(135deg, var(--primary-color), #5e90c4); color: white;">
+                        <th style="padding: 1rem; text-align: center; width: 15%;"></th>
+                        <th style="padding: 1rem; text-align: left; width: 55%;"><strong>如何獲取</strong></th>
+                        <th style="padding: 1rem; text-align: center; width: 30%;"><strong>收獲數量</strong></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                        <td style="padding: 1rem; text-align: center;">
+                            <img src="https://9-bit.jp/skygold/wp-content/uploads/2023/08/23008_2291.jpg" alt="光之翼" style="width: 50px; height: 50px; border-radius: 8px;">
+                        </td>
+                        <td style="padding: 1rem;"><strong>從光之子處獲得</strong></td>
+                        <td style="padding: 1rem; text-align: center;"><span style="color: #ff6600; font-size: 1.2rem;"><strong>120張</strong></span></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                        <td style="padding: 1rem; text-align: center;">
+                            <img src="https://9-bit.jp/skygold/wp-content/uploads/2023/08/23008_2292.jpg" alt="光之翼" style="width: 50px; height: 50px; border-radius: 8px;">
+                        </td>
+                        <td style="padding: 1rem;"><strong>在天空中打開恆常精靈樹的掛鎖後獲得</strong></td>
+                        <td style="padding: 1rem; text-align: center;"><span style="color: #ff6600; font-size: 1.2rem;"><strong>49張</strong></span></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                        <td style="padding: 1rem; text-align: center;">
+                            <img src="https://9-bit.jp/skygold/wp-content/uploads/2023/08/23008_2292.jpg" alt="光之翼" style="width: 50px; height: 50px; border-radius: 8px;">
+                        </td>
+                        <td style="padding: 1rem;"><strong>在天空中打開歸來/來訪精靈樹上的掛鎖後獲得</strong></td>
+                        <td style="padding: 1rem; text-align: center;"><span style="color: #ff6600; font-size: 1.2rem;"><strong>83張</strong></span></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                        <td style="padding: 1rem; text-align: center;">
+                            <img src="https://9-bit.jp/skygold/wp-content/uploads/2023/08/23008_2291.jpg" alt="光之翼" style="width: 50px; height: 50px; border-radius: 8px;">
+                        </td>
+                        <td style="padding: 1rem;"><strong>片尾動畫中獲得（†）</strong></td>
+                        <td style="padding: 1rem; text-align: center;"><span style="color: #ff6600; font-size: 1.2rem;"><strong>1張</strong></span></td>
+                    </tr>
+                    <tr style="background-color: #e6e6e6;">
+                        <td colspan="2" style="padding: 1rem; text-align: center;"><span style="color: #008000; font-size: 1.1rem;"><strong>總計</strong></span></td>
+                        <td style="padding: 1rem; text-align: center;"><span style="color: #ff6600; font-size: 1.3rem;"><strong>253張</strong></span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 style="margin-top: 2rem;">基礎地圖光翼位置</h2>
+            <div class="wings-total" id="totalWings">120</div>
+            <p>點擊地圖查看詳細位置，並可勾選記錄已收集的光翼</p>
+            <div id="collectionStats"></div>
+        </div>
+
+        <!-- 地圖列表 -->
+        <div id="mapGrid" class="map-grid"></div>
+
+        <!-- 地圖詳情 -->
+        <div id="mapDetail" class="map-detail"></div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 光遇教學網站. 本網站為粉絲自製，與官方無關。</p>
+            <p>Made with <i class="fas fa-heart"></i> by Sky Community</p>
+        </div>
+    </footer>
+
+    <!-- Config -->
+    <script src="src/config.js"></script>
+    <!-- Wings Data -->
+    <script src="wings-data-complete.js"></script>
+    
+    <script>
+        // 設置隨機導航 icon
+        function setRandomNavIcon() {
+            const icons = ['img/sky.png', 'img/sky_2.png', 'img/sky_moom.png'];
+            const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+            const navIconElement = document.getElementById('navIcon');
+            if (navIconElement) {
+                navIconElement.src = randomIcon;
+            }
+        }
+
+        // 導航功能
+        function initNavigation() {
+            const navToggle = document.getElementById('navToggle');
+            const navMenu = document.querySelector('.nav-menu');
+
+            // 手機選單切換
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                });
+            }
+
+            // 導航連結點擊
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    // 如果是外部連結或HTML文件，不阻止預設行為
+                    if (href.endsWith('.html') || !href.startsWith('#')) {
+                        return;
+                    }
+                    
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    
+                    if (targetElement) {
+                        // 更新活動狀態
+                        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+                        
+                        // 捲動到目標區域
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                        
+                        // 關閉手機選單
+                        if (navMenu) {
+                            navMenu.classList.remove('active');
+                        }
+                    }
+                });
+            });
+        }
+
+        // 使用外部完整光翼數據
+        const wingsData = wingsDataComplete || [];
+
+        // 光翼勾選管理
+        function loadCollectedWings() {
+            const saved = localStorage.getItem('collectedWings');
+            return saved ? JSON.parse(saved) : {};
+        }
+
+        function saveCollectedWings(collected) {
+            localStorage.setItem('collectedWings', JSON.stringify(collected));
+        }
+
+        function toggleWingCollection(mapId, index) {
+            const collected = loadCollectedWings();
+            const key = `${mapId}_${index}`;
+            
+            if (collected[key]) {
+                delete collected[key];
+            } else {
+                collected[key] = true;
+            }
+            
+            saveCollectedWings(collected);
+            updateCollectionStats();
+            
+            // 更新視覺顯示
+            const checkbox = document.querySelector(`input[data-wing-key="${key}"]`);
+            if (checkbox) {
+                checkbox.checked = collected[key] || false;
+            }
+        }
+        
+        // 更新單個光翼位置的樣式
+        function updateLocationStyle(checkbox) {
+            const wingLocation = checkbox.closest('.wing-location');
+            if (wingLocation) {
+                if (checkbox.checked) {
+                    wingLocation.classList.add('collected');
+                } else {
+                    wingLocation.classList.remove('collected');
+                }
+            }
+        }
+
+        function updateCollectionStats() {
+            const collected = loadCollectedWings();
+            const collectedCount = Object.keys(collected).length;
+            
+            // 計算總光翼數（包括子區域）
+            let total = 0;
+            wingsData.forEach(map => {
+                total += map.locations ? map.locations.length : 0;
+                if (map.subAreas && map.subAreas.length > 0) {
+                    map.subAreas.forEach(subArea => {
+                        total += subArea.locations ? subArea.locations.length : 0;
+                    });
+                }
+            });
+            
+            // 生成每個地圖的收集詳情
+            let detailsHtml = '<div style="margin-top: 1rem; font-size: 0.9rem; color: #555;">';
+            wingsData.forEach((map, index) => {
+                const mapCollected = getMapCollectedCount(map);
+                const mapTotal = getMapTotalCount(map);
+                const percentage = mapTotal > 0 ? (mapCollected / mapTotal * 100).toFixed(0) : 0;
+                detailsHtml += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0; border-bottom: 1px solid #e0e0e0; cursor: pointer; transition: background 0.2s;" 
+                         onmouseover="this.style.background='#f0f0f0';" 
+                         onmouseout="this.style.background='transparent';" 
+                         onclick="showMapDetail('${map.id}'); toggleProgressDetails();">
+                        <span><i class="${map.icon}" style="color: ${map.color};"></i> ${map.name}</span>
+                        <span style="font-weight: bold; color: ${percentage == 100 ? '#4caf50' : '#ff6600'};">${mapCollected}/${mapTotal}</span>
+                    </div>
+                `;
+            });
+            detailsHtml += '</div>';
+            
+            // 計算總數（使用局部變量避免污染）
+            let totalWings = 0;
+            wingsData.forEach(map => {
+                totalWings += getMapTotalCount(map);
+            });
+            
+            // 更新顯示
+            const statsHtml = `
+                <div style="text-align: center; margin: 1rem 0; padding: 1rem; background: #f0f8ff; border-radius: 10px; cursor: pointer; transition: background 0.3s;" 
+                     id="progressCard"
+                     onmouseover="this.style.background='#e3f2fd';" 
+                     onmouseout="this.style.background='#f0f8ff';" 
+                     onclick="toggleProgressDetails()">
+                    <h3 style="margin: 0 0 0.5rem 0; color: var(--primary-color);">
+                        收集進度 
+                        <i id="progressIcon" class="fas fa-chevron-down" style="font-size: 0.9rem; opacity: 0.7; transition: transform 0.3s;"></i>
+                    </h3>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #ff6600;">
+                        ${collectedCount} / ${totalWings}
+                    </div>
+                    <div style="width: 100%; max-width: 400px; height: 20px; background: #e0e0e0; border-radius: 10px; margin: 0.5rem auto; overflow: hidden;">
+                        <div style="width: ${totalWings > 0 ? (collectedCount/totalWings*100).toFixed(1) : 0}%; height: 100%; background: linear-gradient(90deg, var(--primary-color), #5e90c4); transition: width 0.3s;"></div>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #666;">${totalWings > 0 ? (collectedCount/totalWings*100).toFixed(1) : 0}% 完成</div>
+                    <div id="progressDetails" style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out, padding-top 0.4s ease-out; padding-top: 0; border-top: 2px solid transparent; text-align: left;">
+                        <div style="padding-top: 1rem;">
+                            ${detailsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const statsContainer = document.getElementById('collectionStats');
+            if (statsContainer) {
+                statsContainer.innerHTML = statsHtml;
+            }
+        }
+        
+        // 切換進度詳情顯示
+        function toggleProgressDetails() {
+            const details = document.getElementById('progressDetails');
+            const icon = document.getElementById('progressIcon');
+            
+            if (details) {
+                const isExpanded = details.style.maxHeight && details.style.maxHeight !== '0px';
+                
+                if (isExpanded) {
+                    // 收合
+                    details.style.maxHeight = '0';
+                    details.style.paddingTop = '0';
+                    details.style.borderTopColor = 'transparent';
+                    if (icon) {
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                } else {
+                    // 展開
+                    details.style.maxHeight = '600px'; // 足夠大的高度
+                    details.style.paddingTop = '0'; // padding 已經在內部 div
+                    details.style.borderTopColor = '#2196f3';
+                    if (icon) {
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                }
+            }
+        }
+        
+        // 獲取地圖已收集數量
+        function getMapCollectedCount(map) {
+            let collected = 0;
+            const savedData = JSON.parse(localStorage.getItem('collectedWings') || '{}');
+            
+            // 主區域
+            if (map.locations) {
+                map.locations.forEach((location, index) => {
+                    const key = `${map.id}_${index}`;
+                    if (savedData[key]) {
+                        collected++;
+                    }
+                });
+            }
+            
+            // 子區域
+            if (map.subAreas && map.subAreas.length > 0) {
+                map.subAreas.forEach(subArea => {
+                    if (subArea.locations) {
+                        subArea.locations.forEach((location, index) => {
+                            const key = `${subArea.id}_${index}`;
+                            if (savedData[key]) {
+                                collected++;
+                            }
+                        });
+                    }
+                });
+            }
+            
+            return collected;
+        }
+        
+        // 獲取地圖總數量
+        function getMapTotalCount(map) {
+            let total = 0;
+            
+            // 主區域
+            if (map.locations) {
+                total += map.locations.length;
+            }
+            
+            // 子區域
+            if (map.subAreas && map.subAreas.length > 0) {
+                map.subAreas.forEach(subArea => {
+                    if (subArea.locations) {
+                        total += subArea.locations.length;
+                    }
+                });
+            }
+            
+            return total;
+        }
+
+        // 計算總光翼數
+        function calculateTotal() {
+            // 計算總光翼數（包括子區域）
+            let total = 0;
+            wingsData.forEach(map => {
+                total += map.locations ? map.locations.length : 0;
+                if (map.subAreas && map.subAreas.length > 0) {
+                    map.subAreas.forEach(subArea => {
+                        total += subArea.locations ? subArea.locations.length : 0;
+                    });
+                }
+            });
+            
+            document.getElementById('totalWings').textContent = total;
+            updateCollectionStats();
+        }
+
+        // 渲染地圖卡片
+        function renderMapCards() {
+            const grid = document.getElementById('mapGrid');
+            grid.innerHTML = wingsData.map(map => `
+                <div class="map-card" onclick="showMapDetail('${map.id}')">
+                    <div class="map-card-header">
+                        <h3>${map.name}</h3>
+                        <div class="wing-count">${map.wingCount} <i class="fas fa-feather-alt"></i></div>
+                    </div>
+                    <div class="map-card-body">
+                        <p>${map.description}</p>
+                    </div>
+                    <div class="map-card-footer">
+                        <span style="color: var(--primary-color); font-weight: bold;">點擊查看詳細位置</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 顯示地圖詳情
+        function showMapDetail(mapId) {
+            const map = wingsData.find(m => m.id === mapId);
+            if (!map) return;
+
+            const collected = loadCollectedWings();
+            const detail = document.getElementById('mapDetail');
+            detail.innerHTML = `
+                <div class="map-detail-header">
+                    ${map.imageUrl ? `<img src="${map.imageUrl}" alt="${map.name}" style="width: 100%; max-width: 400px; border-radius: 10px; margin-bottom: 1rem;">` : ''}
+                    <h2><i class="fas fa-map-marked-alt"></i> ${map.name} - ${map.wingCount} 個光翼</h2>
+                    <p>${map.description}</p>
+                    <div id="mapCollectionStats"></div>
+                </div>
+                ${map.locations.map((loc, index) => {
+                    const wingKey = `${map.id}_${index}`;
+                    const isCollected = collected[wingKey] || false;
+                    return `
+                        <div class="wing-location ${isCollected ? 'collected' : ''}">
+                            <label class="wing-location-label" for="checkbox_${wingKey}">
+                                <input type="checkbox" 
+                                       id="checkbox_${wingKey}"
+                                       class="wing-location-checkbox"
+                                       data-wing-key="${wingKey}" 
+                                       ${isCollected ? 'checked' : ''} 
+                                       onchange="toggleWingCollection('${map.id}', ${index}); updateMapStats('${map.id}'); updateLocationStyle(this);">
+                                <div class="wing-location-content">
+                                    <h4><i class="fas fa-feather-alt"></i> ${loc.title}</h4>
+                                    <p>${loc.description}</p>
+                                </div>
+                            </label>
+                        </div>
+                    `;
+                }).join('')}
+                ${map.subAreas ? map.subAreas.map(subArea => {
+                    return `
+                        <div style="margin-top: 2rem; padding: 1.5rem; background: #f0f8ff; border-radius: 8px; border-left: 4px solid var(--secondary-color);">
+                            <h3 style="color: var(--primary-color); margin-top: 0;"><i class="fas fa-map-marker-alt"></i> ${subArea.name}</h3>
+                            <p style="color: #666; margin-bottom: 0.5rem;">${subArea.description}</p>
+                            ${subArea.detailUrl ? `<p style="margin: 0.5rem 0 1rem 0;"><a href="${subArea.detailUrl}" target="_blank" style="display: inline-block; padding: 0.4rem 0.8rem; background: var(--primary-color); color: white; border-radius: 5px; text-decoration: none; font-size: 0.9rem;"><i class="fas fa-external-link-alt"></i> 查看子區域攻略</a></p>` : ''}
+                            <div style="margin-top: 1rem;">
+                                ${subArea.locations.map((loc, subIndex) => {
+                                    const wingKey = `${subArea.id}_${subIndex}`;
+                                    const isCollected = collected[wingKey] || false;
+                                    return `
+                                        <div class="wing-location ${isCollected ? 'collected' : ''}">
+                                            <label class="wing-location-label" for="checkbox_${wingKey}">
+                                                <input type="checkbox" 
+                                                       id="checkbox_${wingKey}"
+                                                       class="wing-location-checkbox"
+                                                       data-wing-key="${wingKey}" 
+                                                       ${isCollected ? 'checked' : ''} 
+                                                       onchange="toggleWingCollection('${subArea.id}', ${subIndex}); updateMapStats('${map.id}'); updateLocationStyle(this);">
+                                                <div class="wing-location-content">
+                                                    <h4><i class="fas fa-feather-alt"></i> ${loc.title}</h4>
+                                                    <p>${loc.description}</p>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('') : ''}
+                <div class="back-button">
+                    ${map.detailUrl ? `<a href="${map.detailUrl}" target="_blank" class="btn btn-primary" style="margin-right: 1rem;">
+                        <i class="fas fa-external-link-alt"></i> 查看完整攻略
+                    </a>` : ''}
+                    <button class="btn btn-secondary" onclick="hideMapDetail()">
+                        <i class="fas fa-arrow-left"></i> 返回地圖列表
+                    </button>
+                </div>
+            `;
+            detail.classList.add('active');
+            updateMapStats(mapId);
+            detail.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 更新地圖收集統計
+        function updateMapStats(mapId) {
+            const map = wingsData.find(m => m.id === mapId);
+            if (!map) return;
+            
+            const collected = loadCollectedWings();
+            let collectedInMap = 0;
+            let totalInMap = 0;
+            
+            // 計算主區域光翼
+            for (let i = 0; i < map.locations.length; i++) {
+                totalInMap++;
+                if (collected[`${mapId}_${i}`]) {
+                    collectedInMap++;
+                }
+            }
+            
+            // 計算子區域光翼
+            if (map.subAreas && map.subAreas.length > 0) {
+                map.subAreas.forEach(subArea => {
+                    for (let i = 0; i < subArea.locations.length; i++) {
+                        totalInMap++;
+                        if (collected[`${subArea.id}_${i}`]) {
+                            collectedInMap++;
+                        }
+                    }
+                });
+            }
+            
+            const statsContainer = document.getElementById('mapCollectionStats');
+            if (statsContainer) {
+                statsContainer.innerHTML = `
+                    <div style="text-align: center; margin: 1rem 0; padding: 0.75rem; background: #fff3e0; border-radius: 8px;">
+                        <div style="font-size: 1.2rem; font-weight: bold; color: #ff6600;">
+                            已收集: ${collectedInMap} / ${totalInMap}
+                        </div>
+                        <div style="width: 100%; max-width: 300px; height: 12px; background: #e0e0e0; border-radius: 6px; margin: 0.5rem auto; overflow: hidden;">
+                            <div style="width: ${totalInMap > 0 ? (collectedInMap/totalInMap*100).toFixed(1) : 0}%; height: 100%; background: #ff6600; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // 隱藏地圖詳情
+        function hideMapDetail() {
+            const detail = document.getElementById('mapDetail');
+            detail.classList.remove('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Wings 頁面開始初始化...');
+            
+            setRandomNavIcon();
+            initNavigation();
+            console.log('✅ 導航初始化完成');
+            
+            calculateTotal();
+            renderMapCards();
+            console.log('✅ 光翼數據載入完成');
+            
+            // 移除 Loading 覆蓋層
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            if (loadingOverlay) {
+                loadingOverlay.style.opacity = '0';
+                loadingOverlay.style.transition = 'opacity 0.3s ease-out';
+                setTimeout(() => {
+                    loadingOverlay.remove();
+                    console.log('✅ Wings 頁面初始化完成');
+                }, 300);
+            }
+        });
+    </script>
+    
+    <!-- Load Components -->
+    <script src="components/load-components.js"></script>
+</body>
+</html>

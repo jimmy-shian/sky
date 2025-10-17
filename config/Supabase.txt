@@ -1,0 +1,157 @@
+Supabase
+jimmy910824@gmail.com's Org
+Free
+
+jimmy910824@gmail.com's Project
+
+main
+Production
+
+
+Connect
+Feedback
+
+
+
+
+
+
+jimmy910824@gmail.com's Project
+Setting up project
+We are provisioning your database and API endpoints
+
+This may take a few minutes
+
+While you wait
+Browse the Supabase documentation.
+
+Not working?
+Try refreshing after a couple of minutes.
+
+If your dashboard hasn't connected within 2 minutes, you can open a support ticket.
+
+Contact support team
+Project API Keys
+Your API is secured behind an API gateway which requires an API Key for every request.
+You can use the keys below in the Supabase client libraries.
+
+anonpublic
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNieWRueWN5Ynh6Z250bmpla3VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1MTc0NDQsImV4cCI6MjA3NjA5MzQ0NH0.EsNGo9q2DOo1Egn9O0r7DlfrgW9FbEGHoGa_1imgI-0
+
+Copy
+This key is safe to use in a browser if you have enabled Row Level Security for your tables and configured policies.
+No requests in the past 24 hours.
+service_rolesecret
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNieWRueWN5Ynh6Z250bmpla3VuIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2MDUxNzQ0NCwiZXhwIjoyMDc2MDkzNDQ0fQ.e7qKRpcp_gDftiOYH5EpDw0dfUDD2Jiz4OXGOUag3Bw
+
+Copy
+This key has the ability to bypass Row Level Security. Never share it publicly. If leaked, generate a new JWT secret immediately.
+No requests in the past 24 hours.
+Changelog
+API keys have moved
+`anon` and `service_role` API keys can now be replaced with `publishable` and `secret` API keys.
+Read the announcement
+Project Configuration
+URL
+https://sbydnycybxzgntnjekun.supabase.co
+
+Copy
+A RESTful endpoint for querying and managing your database.
+JWT Secret
+XFkuglm+HcoU8GSFtzDnkp0Emp9NSmOgmaNy7bKrIKbGscOBogMfNf4Ff1hd2DLuXwAKC45pUpoAAjKXqLaa1A==
+
+Copy
+Used to decode your JWTs. You can also use this to mint your own JWTs.
+Client libraries
+JavaScript logo
+JavaScript
+
+Docs
+
+See GitHub
+Flutter logo
+Flutter
+
+Docs
+
+See GitHub
+Python logo
+Python
+
+Docs
+
+See GitHub
+C# logo
+C#
+Community
+
+Docs
+
+See GitHub
+Swift logo
+Swift
+
+Docs
+
+See GitHub
+Kotlin logo
+Kotlin
+Community
+
+Docs
+
+See GitHub
+Example projects
+Svelte logo
+Svelte kanban board
+A Trello clone using Supabase as the storage system.
+
+nextjs logo
+Next.js Realtime chat app
+Next.js Slack clone app using Supabase realtime subscriptions
+
+nextjs logo
+Next.js Subscription and Auth
+The all-in-one starter kit for high-performance SaaS applications.
+
+Expo logo
+Expo Starter
+Template bottom tabs with auth flow (Typescript)
+
+NestJS logo
+NestJS example
+NestJS example using Supabase Auth
+
+React logo
+React realtime chat app
+Example app of real-time chat using supabase realtime api
+
+nextjs logo
+Next.js todo list app
+Next.js todo list example
+
+Svelte logo
+Svelte todo list app
+Sveltejs todo with TailwindCSS and Snowpack
+
+Flutter logo
+Flutter chat app
+A Flutter chat app built with supabase-flutter
+
+Swift logo
+Swift user management app
+Swift user management app using supabase-swift
+
+Swift logo
+Swift Slack Clone
+Swift Slack clone app using supabase-swift
+
+Flutter logo
+Flutter MFA app
+A Flutter app demonstrating how to implement MFA
+
+NuxtJS logo
+NuxtJS todo list app
+NuxtJS todo app example
+
+Project Building | Supabase

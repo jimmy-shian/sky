@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>詳情 - 光遇教學網站</title>
+    <link rel="icon" type="image/png" id="favicon">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // 隨機 favicon
+        (function() {
+            const favicons = ['img/sky.png', 'img/sky_2.png', 'img/sky_moom.png'];
+            const randomFavicon = favicons[Math.floor(Math.random() * favicons.length)];
+            document.getElementById('favicon').href = randomFavicon;
+        })();
+    </script>
+    <style>
+        /* 固定返回按鈕 */
+        .fixed-actions {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fixed-actions .btn {
+            padding: 12px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .detail-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .fixed-actions {
+                top: 70px;
+                right: 10px;
+            }
+
+            .fixed-actions .btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .detail-container {
+                padding: 1rem;
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading 覆蓋層 -->
+    <div id="loadingOverlay" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        backdrop-filter: blur(5px);
+    ">
+        <div style="text-align: center; color: white;">
+            <div style="
+                width: 60px;
+                height: 60px;
+                border: 5px solid rgba(255, 255, 255, 0.3);
+                border-top-color: white;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 1.5rem;
+            "></div>
+            <p style="font-size: 1.2rem; margin: 0; font-weight: 500;">正在載入...</p>
+            <p style="font-size: 0.9rem; margin: 0.5rem 0 0; opacity: 0.8;">請稍候</p>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    
+    <!-- 固定返回按鈕 -->
+    <div class="fixed-actions">
+        <button class="btn btn-secondary" onclick="window.close()">
+            <i class="fas fa-times"></i> 關閉
+        </button>
+        <button class="btn btn-primary" id="prevPostBtn" onclick="navigatePost('prev')" style="display: none;">
+            <i class="fas fa-chevron-left"></i> 上一篇
+        </button>
+        <button class="btn btn-primary" id="nextPostBtn" onclick="navigatePost('next')" style="display: none;">
+            <i class="fas fa-chevron-right"></i> 下一篇
+        </button>
+    </div>
+
+    <!-- 詳情內容 -->
+    <div class="detail-container">
+        <div id="detailContent">
+            <div class="loading">載入中...</div>
+        </div>
+    </div>
+
+    <!-- 圖片模態視窗 -->
+    <div id="imageModal" class="image-modal">
+        <span class="image-modal-close" onclick="closeImageGallery()">&times;</span>
+        <button class="image-modal-nav prev" onclick="changeImage(-1)">&#10094;</button>
+        <div class="image-modal-content">
+            <img id="modalImage" src="" alt="">
+        </div>
+        <button class="image-modal-nav next" onclick="changeImage(1)">&#10095;</button>
+        <div class="image-counter" id="imageCounter"></div>
+    </div>
+
+    <!-- 模態視窗 - 檢舉內容 -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close">&times;</span>
+            <h2><i class="fas fa-flag"></i> 檢舉內容</h2>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label>您確定要檢舉此內容嗎？</label>
+                    <p style="color: #666; font-size: 0.9rem;">如果此內容涉及不當資訊，請告訴我們。累積3次檢舉後，內容將自動隱藏。</p>
+                </div>
+                <div class="form-group">
+                    <label for="reportReason">檢舉原因（選填）</label>
+                    <textarea id="reportReason" rows="4" placeholder="請簡述檢舉原因..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">提交檢舉</button>
+                    <button type="button" class="btn btn-secondary" id="cancelReportBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Load Components -->
+    <script src="components/load-components.js"></script>
+    <!-- Config -->
+    <script src="src/config.js"></script>
+    <!-- Detail Script -->
+    <script src="src/detail.js"></script>
+</body>
+</html>

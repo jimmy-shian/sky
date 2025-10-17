@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - 頁面不存在 | 光遇教學網站</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 5rem;
+            color: #1976d2;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #1976d2;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(25, 118, 210, 0.4);
+            background: #1565c0;
+        }
+
+        .btn-secondary {
+            background: #fbc02d;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #f9a825;
+            box-shadow: 0 5px 15px rgba(251, 192, 45, 0.4);
+        }
+
+        .game-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .game-title {
+            font-size: 1.8rem;
+            color: #1976d2;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 2rem;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat i {
+            color: #1976d2;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            background: #1976d2;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 卡片背面 */
+        .card::before {
+            content: '\f11b';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1976d2;
+            color: white;
+            border-radius: 10px;
+            font-size: 2.5rem;
+            transition: opacity 0.3s;
+        }
+        
+        /* 卡片正面 */
+        .card i {
+            opacity: 0;
+            transition: opacity 0.3s;
+            color: #333;
+        }
+
+        .card:hover:not(.flipped):not(.matched) {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card:hover:not(.flipped):not(.matched)::before {
+            background: #1565c0;
+        }
+
+        .card.flipped::before {
+            opacity: 0;
+        }
+        
+        .card.flipped {
+            background: #fbc02d;
+        }
+        
+        .card.flipped i {
+            opacity: 1;
+        }
+
+        .card.matched {
+            background: #66bb6a;
+            animation: matchAnimation 0.5s ease;
+        }
+        
+        .card.matched::before {
+            opacity: 0;
+        }
+        
+        .card.matched i {
+            opacity: 1;
+            color: white;
+        }
+
+        .card.disabled {
+            pointer-events: none;
+        }
+
+        @keyframes matchAnimation {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .game-over {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 15px;
+            color: white;
+            margin-top: 1.5rem;
+        }
+
+        .game-over.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-over h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-over p {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 3rem;
+            }
+
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .card {
+                font-size: 1.5rem;
+            }
+
+            .game-stats {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>404</h1>
+            <h2>哎呀！頁面不見了...</h2>
+            <p>看來這個頁面跟光之翼一樣，飛走了 🕊️</p>
+            <a href="index.html" class="btn">
+                <i class="fas fa-home"></i> 回到首頁
+            </a>
+        </div>
+
+        <div class="game-section">
+            <div class="game-header">
+                <h3 class="game-title">
+                    <i class="fas fa-gamepad"></i> 翻牌記憶遊戲
+                </h3>
+                <div class="game-stats">
+                    <div class="stat">
+                        <i class="fas fa-clock"></i>
+                        <span>時間：<strong id="timer">0</strong> 秒</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-redo"></i>
+                        <span>翻牌：<strong id="moves">0</strong> 次</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-check-circle"></i>
+                        <span>配對：<strong id="matched">0</strong> / 16</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn" onclick="startGame()">
+                    <i class="fas fa-play"></i> 開始遊戲
+                </button>
+                <button class="btn btn-secondary" onclick="showAllCards()" id="peekBtn">
+                    <i class="fas fa-eye"></i> 偷看一次（剩餘：<span id="peekCount">1</span>）
+                </button>
+            </div>
+
+            <div class="game-board" id="gameBoard"></div>
+
+            <div class="game-over" id="gameOver">
+                <h3>🎉 恭喜完成！</h3>
+                <p>用時：<strong id="finalTime">0</strong> 秒</p>
+                <p>翻牌次數：<strong id="finalMoves">0</strong> 次</p>
+                <button class="btn" onclick="startGame()">
+                    <i class="fas fa-redo"></i> 再玩一次
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 遊戲配置
+        const ROWS = 4;
+        const COLS = 8;
+        const TOTAL_PAIRS = 16;
+        
+        // Font Awesome 圖標（可以替換成其他圖標）
+        const ICONS = [
+            'fa-heart', 'fa-star', 'fa-moon', 'fa-sun', 
+            'fa-cloud', 'fa-fire', 'fa-snowflake', 'fa-bolt',
+            'fa-gem', 'fa-crown', 'fa-trophy', 'fa-gift',
+            'fa-music', 'fa-bell', 'fa-flag', 'fa-rocket'
+        ];
+
+        // 遊戲狀態
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let timer = 0;
+        let timerInterval = null;
+        let gameStarted = false;
+        let peekUsed = 0;
+        let canFlip = true;
+
+        // 初始化遊戲
+        function initGame() {
+            // 創建卡片陣列（每個圖標兩張）
+            cards = [];
+            ICONS.forEach(icon => {
+                cards.push({ icon, matched: false });
+                cards.push({ icon, matched: false });
+            });
+            
+            // 洗牌
+            shuffle(cards);
+            
+            // 渲染遊戲板
+            renderBoard();
+            
+            // 重置狀態
+            matchedPairs = 0;
+            moves = 0;
+            timer = 0;
+            flippedCards = [];
+            gameStarted = false;
+            peekUsed = 0;
+            canFlip = false;
+            
+            updateStats();
+            
+            document.getElementById('gameOver').classList.remove('show');
+            document.getElementById('peekCount').textContent = '1';
+            document.getElementById('peekBtn').disabled = false;
+        }
+
+        // 洗牌算法
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // 渲染遊戲板
+        function renderBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            cards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.index = index;
+                cardElement.innerHTML = `<i class="fas ${card.icon}"></i>`;
+                cardElement.addEventListener('click', () => flipCard(index));
+                board.appendChild(cardElement);
+            });
+        }
+
+        // 開始遊戲
+        function startGame() {
+            initGame();
+            
+            // 顯示所有卡片1秒
+            const allCards = document.querySelectorAll('.card');
+            allCards.forEach(card => card.classList.add('flipped'));
+            
+            setTimeout(() => {
+                allCards.forEach(card => card.classList.remove('flipped'));
+                gameStarted = true;
+                canFlip = true;
+                startTimer();
+            }, 1000);
+        }
+
+        // 翻牌
+        function flipCard(index) {
+            if (!gameStarted || !canFlip) return;
+            
+            const cardElement = document.querySelectorAll('.card')[index];
+            const card = cards[index];
+            
+            // 已翻開或已配對的卡片不能再翻
+            if (cardElement.classList.contains('flipped') || card.matched) return;
+            
+            // 翻牌
+            cardElement.classList.add('flipped');
+            flippedCards.push({ index, element: cardElement, card });
+            
+            // 如果翻開兩張
+            if (flippedCards.length === 2) {
+                moves++;
+                updateStats();
+                canFlip = false;
+                
+                setTimeout(checkMatch, 600);
+            }
+        }
+
+        // 檢查配對
+        function checkMatch() {
+            const [first, second] = flippedCards;
+            
+            if (first.card.icon === second.card.icon) {
+                // 配對成功
+                first.element.classList.add('matched');
+                second.element.classList.add('matched');
+                first.card.matched = true;
+                second.card.matched = true;
+                matchedPairs++;
+                
+                updateStats();
+                
+                // 檢查是否完成
+                if (matchedPairs === TOTAL_PAIRS) {
+                    endGame();
+                }
+            } else {
+                // 配對失敗，翻回去
+                setTimeout(() => {
+                    first.element.classList.remove('flipped');
+                    second.element.classList.remove('flipped');
+                }, 400);
+            }
+            
+            flippedCards = [];
+            canFlip = true;
+        }
+
+        // 偷看所有卡片
+        function showAllCards() {
+            if (peekUsed >= 1 || !gameStarted) return;
+            
+            peekUsed++;
+            document.getElementById('peekCount').textContent = '0';
+            document.getElementById('peekBtn').disabled = true;
+            
+            const allCards = document.querySelectorAll('.card:not(.matched)');
+            canFlip = false;
+            
+            allCards.forEach(card => card.classList.add('flipped'));
+            
+            setTimeout(() => {
+                allCards.forEach(card => card.classList.remove('flipped'));
+                canFlip = true;
+            }, 2000);
+        }
+
+        // 計時器
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timer++;
+                updateStats();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // 更新統計
+        function updateStats() {
+            document.getElementById('timer').textContent = timer;
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('matched').textContent = matchedPairs;
+        }
+
+        // 遊戲結束
+        function endGame() {
+            stopTimer();
+            
+            document.getElementById('finalTime').textContent = timer;
+            document.getElementById('finalMoves').textContent = moves;
+            document.getElementById('gameOver').classList.add('show');
+        }
+
+        // 頁面載入時初始化
+        window.addEventListener('load', () => {
+            initGame();
+        });
+    </script>
+</body>
+</html>

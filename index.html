@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光遇教學網站 - Sky: Children of the Light</title>
+    <link rel="icon" type="image/png" id="favicon">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="custom-select.css">
+    <link rel="stylesheet" href="task-comments.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // 隨機 favicon
+        (function() {
+            const favicons = ['img/sky.png', 'img/sky_2.png', 'img/sky_moom.png'];
+            const randomFavicon = favicons[Math.floor(Math.random() * favicons.length)];
+            document.getElementById('favicon').href = randomFavicon;
+        })();
+    </script>
+</head>
+<body>
+    <!-- Loading 覆蓋層 -->
+    <div id="loadingOverlay" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        backdrop-filter: blur(5px);
+    ">
+        <div style="text-align: center; color: white;">
+            <div style="
+                width: 60px;
+                height: 60px;
+                border: 5px solid rgba(255, 255, 255, 0.3);
+                border-top-color: white;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 1.5rem;
+            "></div>
+            <p style="font-size: 1.2rem; margin: 0; font-weight: 500;">正在載入...</p>
+            <p style="font-size: 0.9rem; margin: 0.5rem 0 0; opacity: 0.8;">請稍候</p>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+
+    <!-- 首頁區塊 -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>歡迎來到光遇教學網站</h1>
+            <p>最即時的遊戲資訊 | 最完整的攻略指南 | 最活躍的玩家社群</p>
+            <a href="#news" class="btn btn-primary">探索更多</a>
+        </div>
+    </section>
+
+    <!-- 每日任務快速查看 -->
+    <section class="daily-tasks">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="margin: 0;">今日任務速查</h2>
+                <button class="btn btn-primary" id="toggleTaskFormBtn" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                    <i class="fas fa-edit"></i> 今日任務簡評或說明
+                </button>
+            </div>
+            
+            <!-- 今日任務簡評表單（初始隱藏）-->
+            <div id="taskFormContainer">
+                <h3 style="margin-top: 0; color: #1976d2;"><i class="fas fa-comment-dots"></i> 今日任務簡評或說明</h3>
+                <form id="newTaskForm">
+                    <div class="form-group">
+                        <label for="taskContent">簡評內容 *</label>
+                        <textarea id="taskContent" rows="4" required placeholder="例如：今日任務比較簡單，建議先完成雨林冥想，再前往霞谷收集光翼..."></textarea>
+                    </div>
+                    <div style="background: #fff3e0; padding: 0.75rem; border-radius: 5px; margin-bottom: 1rem;">
+                        <p style="margin: 0; color: #f57c00; font-size: 0.9rem;">
+                            <i class="fas fa-lightbulb"></i> 分享你對今日任務的心得或建議，幫助其他玩家更有效率地完成任務！
+                        </p>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> 發布簡評
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="cancelTaskBtn">
+                            <i class="fas fa-times"></i> 取消
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 任務簡評列表 -->
+            <div id="taskCommentsSection" style="margin-bottom: 2rem; margin-top: 2rem;">
+                <h3 style="color: var(--primary-color); margin-bottom: 1rem; font-size: 1.3rem;">
+                    <i class="fas fa-comments"></i> 玩家簡評 (最多10則)
+                </h3>
+                <div id="taskCommentsList" class="task-comments-container">
+                    <p style="text-align: center; color: #999; padding: 2rem;">載入中...</p>
+                </div>
+            </div>
+            
+            <!-- 每日重置倒數計時器 -->
+            <a href="https://9-bit.jp/skygold/6593" target="_blank" class="countdown-timer-wrapper">
+                <div id="countdownDiv" class="countdown-timer">
+                    <h2><i class="fas fa-clock"></i> 距離每日重置還有</h2>
+                    <div id="countdownTimer">載入中...</div>
+                    <p><i class="fas fa-info-circle"></i> 點擊查看今日任務詳細攻略</p>
+                </div>
+            </a>
+            
+            <!-- 季節蠟燭與大蠟燭堆資訊 -->
+            <div class="info-cards-grid">
+                <div class="info-card seasonal-candle">
+                    <h3><i class="fas fa-fire"></i> 季節蠟燭</h3>
+                    <p id="seasonalCandleInfo">載入中...</p>
+                </div>
+                <div class="info-card big-candle">
+                    <h3><i class="fas fa-map-marked-alt"></i> 大蠟燭堆</h3>
+                    <p id="bigCandleInfo">每日隨機刷新</p>
+                </div>
+            </div>
+            
+            <!-- 資料來源說明 -->
+            <div class="source-info">
+                <p>
+                    <i class="fas fa-info-circle"></i> <strong>詳細攻略：</strong>
+                    <a href="https://9-bit.jp/skygold/6593" target="_blank">日本 Sky攻略網站 (9-bit.jp)</a>
+                </p>
+                <p>
+                    <i class="fab fa-discord"></i> <strong>社群討論：</strong>
+                    <a href="https://discord.com/channels/575762611111592007/575827924343848960" target="_blank">Discord 官方頻道</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 最新消息區塊 -->
+    <section id="news" class="section">
+        <div class="container">
+            <h2 class="section-title">最新消息
+                <button class="btn btn-primary" onclick="openFormModal('news')" style="font-size: 1rem; padding: 0.5rem 1rem; margin-left: 1rem;">
+                    <i class="fas fa-plus"></i> 發布新消息
+                </button>
+            </h2>
+            <div class="filter-tabs">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="復刻先祖">復刻先祖</button>
+                <button class="filter-btn" data-category="新季節">新季節</button>
+                <button class="filter-btn" data-category="官方公告">官方公告</button>
+            </div>
+            <div id="newsGrid" class="content-grid">
+                <div class="loading">載入中...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 遊戲攻略區塊 -->
+    <section id="guides" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">遊戲攻略
+                <button class="btn btn-primary" onclick="openFormModal('guides')" style="font-size: 1rem; padding: 0.5rem 1rem; margin-left: 1rem;">
+                    <i class="fas fa-plus"></i> 發布新攻略
+                </button>
+            </h2>
+            <div class="filter-tabs">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="新手專區">新手專區</button>
+                <button class="filter-btn" data-category="地圖指南">地圖指南</button>
+                <button class="filter-btn" data-category="進階技巧">進階技巧</button>
+            </div>
+            <div id="guidesGrid" class="content-grid">
+                <div class="loading">載入中...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 社群創作區塊 -->
+    <section id="community" class="section">
+        <div class="container">
+            <h2 class="section-title">社群創作
+                <button class="btn btn-primary" onclick="openFormModal('community')" style="font-size: 1rem; padding: 0.5rem 1rem; margin-left: 1rem;">
+                    <i class="fas fa-plus"></i> 發布新創作
+                </button>
+            </h2>
+            <div class="filter-tabs">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="樂譜">樂譜</button>
+                <button class="filter-btn" data-category="繪畫">繪畫</button>
+                <button class="filter-btn" data-category="文章">文章</button>
+            </div>
+            <div id="communityGrid" class="content-grid">
+                <div class="loading">載入中...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 創作者推薦區塊 -->
+    <section id="creators" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">推薦創作者
+                <button class="btn btn-primary" onclick="openCreatorModal()" style="font-size: 1rem; padding: 0.5rem 1rem; margin-left: 1rem;">
+                    <i class="fas fa-plus"></i> 推薦創作者
+                </button>
+            </h2>
+            <div class="filter-tabs">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="YouTuber">YouTuber</button>
+                <button class="filter-btn" data-category="繪師">繪師</button>
+            </div>
+            <div id="creatorsGrid" class="creators-grid">
+                <div class="loading">載入中...</div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- 模態視窗 - 文章詳情 -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <!-- 模態視窗 - 檢舉內容 -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close">&times;</span>
+            <h2><i class="fas fa-flag"></i> 檢舉內容</h2>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label>您確定要檢舉此內容嗎？</label>
+                    <p style="color: #666; font-size: 0.9rem;">如果此內容涉及不當資訊，請告訴我們。累積3次檢舉後，內容將自動隱藏。</p>
+                </div>
+                <div class="form-group">
+                    <label for="reportReason">檢舉原因（選填）</label>
+                    <textarea id="reportReason" rows="4" placeholder="請簡述檢舉原因..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">提交檢舉</button>
+                    <button type="button" class="btn btn-secondary" id="cancelReportBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 模態視窗 - 聯絡管理員 -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close">&times;</span>
+            <h2><i class="fas fa-envelope"></i> 聯絡管理員</h2>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label for="contactEmail">您的電子郵件 *</label>
+                    <input type="email" id="contactEmail" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="contactMessage">訊息內容 *</label>
+                    <textarea id="contactMessage" rows="6" required placeholder="請輸入您的問題或回饋..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">送出訊息</button>
+                    <button type="button" class="btn btn-secondary" id="cancelContactBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 模態視窗 - 發布新內容 -->
+    <div id="formModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="formModalTitle"><i class="fas fa-edit"></i> 發布內容</h2>
+            <form id="contentForm">
+                <input type="hidden" id="formSection" value="">
+                
+                <div class="form-group">
+                    <label for="postTitle">標題 *</label>
+                    <input type="text" id="postTitle" required placeholder="請輸入標題">
+                </div>
+
+                <div class="form-group">
+                    <label for="postCategory">分類 *</label>
+                    <select id="postCategory" required>
+                        <option value="">請選擇分類</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="postContent">內容 *</label>
+                    <div class="markdown-toolbar" style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; padding: 0.5rem; background: #f5f5f5; border-radius: 5px;">
+                        <button type="button" class="md-btn" onclick="insertMarkdown('h1')" title="標題 1">
+                            <i class="fas fa-heading"></i> H1
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertMarkdown('h2')" title="標題 2">
+                            <i class="fas fa-heading"></i> H2
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertMarkdown('h3')" title="標題 3">
+                            <i class="fas fa-heading"></i> H3
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertMarkdown('bold')" title="粗體">
+                            <i class="fas fa-bold"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertMarkdown('italic')" title="斜體">
+                            <i class="fas fa-italic"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertMarkdown('list')" title="列表">
+                            <i class="fas fa-list-ul"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertMarkdown('link')" title="連結">
+                            <i class="fas fa-link"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertMarkdown('code')" title="代碼">
+                            <i class="fas fa-code"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="previewMarkdown()" title="預覽" style="margin-left: auto; background: var(--primary-color); color: white;">
+                            <i class="fas fa-eye"></i> 預覽
+                        </button>
+                    </div>
+                    <textarea id="postContent" rows="10" required placeholder="請輸入內容（支援 Markdown 格式）"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="authorName">作者名稱</label>
+                    <input type="text" id="authorName" placeholder="請輸入作者名稱（可選）">
+                </div>
+                
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="isAnonymous" style="width: auto; margin: 0; cursor: pointer;">
+                    <label for="isAnonymous" style="margin: 0; cursor: pointer; user-select: none;">匿名發布</label>
+                </div>
+
+                <div class="form-group">
+                    <label>上傳圖片（最多5張）</label>
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>點擊或拖曳圖片上傳</p>
+                        <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+                    </div>
+                    <div id="imagePreviewContainer" class="image-preview-container"></div>
+                </div>
+                
+                <!-- 社群創作分享檔案網址 -->
+                <div class="form-group" id="fileUrlGroup" style="display: none;">
+                    <label for="fileUrl">分享檔案網址（選填）</label>
+                    <input type="url" id="fileUrl" placeholder="例：Google Drive、Dropbox 等分享連結">
+                    <small style="color: #666; display: block; margin-top: 0.25rem;">
+                        <i class="fas fa-info-circle"></i> 可選填檔案分享連結，如 Google Drive、Dropbox 或其他雲端储存服務
+                    </small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">發布</button>
+                    <button type="button" class="btn btn-secondary" id="cancelFormBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 模態視窗 - 推薦創作者 -->
+    <div id="creatorModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close">&times;</span>
+            <h2><i class="fas fa-user-plus"></i> 推薦創作者</h2>
+            <form id="creatorForm">
+                <div class="form-group">
+                    <label for="creatorName">創作者名稱 *</label>
+                    <input type="text" id="creatorName" required placeholder="請輸入創作者名稱">
+                </div>
+
+                <div class="form-group">
+                    <label for="creatorCategory">類型 *</label>
+                    <select id="creatorCategory" required>
+                        <option value="">請選擇類型</option>
+                        <option value="YouTuber">YouTuber</option>
+                        <option value="繪師">繪師</option>
+                        <option value="音樂家">音樂家</option>
+                        <option value="收集家">收集家</option>
+                        <option value="攻略作者">攻略作者</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="creatorDescription">簡介 *</label>
+                    <textarea id="creatorDescription" rows="4" required placeholder="簡單介紹這位創作者..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="creatorLink">連結 *</label>
+                    <input type="url" id="creatorLink" required placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label for="creatorAvatar">頭像 URL（選填）</label>
+                    <input type="url" id="creatorAvatar" placeholder="https://...">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">提交</button>
+                    <button type="button" class="btn btn-secondary" id="cancelCreatorBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Load Components -->
+    <script src="components/load-components.js"></script>
+    <!-- Image Utils -->
+    <script src="src/config.js"></script>
+
+    <script src="src/image-utils.js"></script>
+    <script src="src/custom-select.js"></script>
+    <script src="src/app.js"></script>
+</body>
+</html>

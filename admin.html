@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理員後台 - 光遇教學網站</title>
+    <link rel="icon" type="image/png" href="img/sky-logo-white.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="custom-select.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 淡入淡出動畫 */
+        #loginPage, #adminPage {
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        /* 所有文字輸入框游標 */
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="url"],
+        textarea {
+            cursor: text !important;
+        }
+        
+        /* textarea 只支援上下拉大 */
+        textarea {
+            resize: vertical;
+        }
+        
+        /* select 延展打開動畫 */
+        select {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        select:focus {
+            transform: scale(1.02);
+        }
+        
+        select:hover {
+            background-color: #f0f8ff !important;
+            border-color: var(--primary-color) !important;
+        }
+        
+        select option {
+            animation: slideDown 0.2s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 響應式表格 - 手機版卡片式 */
+        @media (max-width: 768px) {
+            .admin-content-table {
+                display: block;
+            }
+            
+            .admin-content-table thead {
+                display: none;
+            }
+            
+            .admin-content-table tbody {
+                display: block;
+            }
+            
+            .admin-content-table tr {
+                display: block;
+                margin-bottom: 1rem;
+                border: 1px solid #e0e0e0;
+                border-radius: 8px;
+                padding: 1rem;
+                background: white;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            
+            .admin-content-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.75rem 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            
+            .admin-content-table td:last-child {
+                border-bottom: none;
+            }
+            
+            .admin-content-table td::before {
+                content: attr(data-label);
+                font-weight: bold;
+                color: var(--primary-color);
+                flex-shrink: 0;
+                width: 100px;
+            }
+            
+            .admin-content-table td:not([data-label]) {
+                justify-content: center;
+            }
+            
+            .admin-content-table td:not([data-label])::before {
+                display: none;
+            }
+        }
+        
+        /* Admin 導航響應式 */
+        @media (max-width: 768px) {
+            .navbar .container {
+                flex-wrap: wrap;
+                position: relative;
+            }
+            
+            .nav-toggle {
+                display: flex !important;
+            }
+            
+            .nav-menu {
+                width: 100%;
+                max-height: 0;
+                overflow: hidden;
+                opacity: 0;
+                flex-direction: column;
+                margin-top: 0;
+                transition: all 0.3s ease;
+            }
+            
+            .nav-menu.active {
+                max-height: 200px;
+                opacity: 1;
+                margin-top: 1rem;
+            }
+            
+            .nav-menu li {
+                list-style: none;
+                text-align: center;
+            }
+            
+            .nav-menu .nav-link {
+                display: block;
+                padding: 0.75rem 1rem;
+                background: var(--primary-color);
+                color: white;
+                border-radius: 5px;
+                text-decoration: none;
+                transition: all 0.3s;
+                margin: 0.25rem 0;
+            }
+            
+            .nav-menu .nav-link:hover {
+                background: #5e90c4;
+                transform: translateY(-2px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading 覆蓋層 -->
+    <div id="loadingOverlay" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        backdrop-filter: blur(5px);
+    ">
+        <div style="text-align: center; color: white;">
+            <div style="
+                width: 60px;
+                height: 60px;
+                border: 5px solid rgba(255, 255, 255, 0.3);
+                border-top-color: white;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 1.5rem;
+            "></div>
+            <p style="font-size: 1.2rem; margin: 0; font-weight: 500;">正在初始化...</p>
+            <p style="font-size: 0.9rem; margin: 0.5rem 0 0; opacity: 0.8;">請稍候</p>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    
+    <!-- 登入頁面 -->
+    <div id="loginPage" class="admin-login-container">
+        <div class="admin-login-box">
+            <h2><i class="fas fa-lock"></i> 管理員登入</h2>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <input type="password" id="adminPassword" placeholder="請輸入管理員密碼" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">登入</button>
+            </form>
+            <p style="text-align: center; margin-top: 1rem;">
+                <a href="index.html" style="color: var(--primary-color)">返回首頁</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- 後台管理頁面 -->
+    <div id="adminPage" style="display: none;">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <i class="fas fa-user-shield"></i>
+                    <span>管理員後台</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">返回網站</a></li>
+                    <li><a href="#" id="logoutBtn" class="nav-link">登出</a></li>
+                </ul>
+                <div class="nav-toggle" id="navToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="admin-panel">
+                <div class="admin-header">
+                    <h1>內容管理</h1>
+                    <div>
+                        <span id="adminUsername">管理員</span>
+                    </div>
+                </div>
+
+                <!-- 標籤頁 -->
+                <div class="admin-tabs">
+                    <button class="admin-tab active" data-tab="posts">文章管理</button>
+                    <button class="admin-tab" data-tab="community">社群創作</button>
+                    <button class="admin-tab" data-tab="creators">創作者管理</button>
+                    <button class="admin-tab" data-tab="reports">檢舉管理</button>
+                    <button class="admin-tab" data-tab="contacts">聯絡訊息</button>
+                    <button class="admin-tab" data-tab="settings">系統設定</button>
+                </div>
+
+                <!-- 文章管理 -->
+                <div id="postsTab" class="admin-tab-content">
+                    <h3>文章列表</h3>
+                    
+                    <!-- 篩選和排序控制 -->
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="postCategoryFilter" style="display: block; margin-bottom: 0.25rem; font-size: 0.9rem;">篩選分類：</label>
+                            <select id="postCategoryFilter" style="width: 100%;" onchange="loadPosts(true)">
+                                <option value="all">全部分類</option>
+                                <option value="復刻先祖">復刻先祖</option>
+                                <option value="新季節">新季節</option>
+                                <option value="官方公告">官方公告</option>
+                                <option value="新手教學">新手教學</option>
+                                <option value="攻略心得">攻略心得</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="postSortBy" style="display: block; margin-bottom: 0.25rem; font-size: 0.9rem;">排序方式：</label>
+                            <select id="postSortBy" style="width: 100%;" onchange="loadPosts(true)">
+                                <option value="created_at">建立時間 (新→舊)</option>
+                                <option value="created_at_asc">建立時間 (舊→新)</option>
+                                <option value="likes_count">點讚數 (高→低)</option>
+                                <option value="report_count">檢舉數 (高→低)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="admin-content-table">
+                            <thead>
+                                <tr>
+                                    <th>標題</th>
+                                    <th>作者</th>
+                                    <th>分類</th>
+                                    <th>點讚數</th>
+                                    <th>檢舉數</th>
+                                    <th>狀態</th>
+                                    <th>建立時間</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="postsTableBody">
+                                <tr><td colspan="8" style="text-align: center;">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 社群創作管理 -->
+                <div id="communityTab" class="admin-tab-content" style="display: none;">
+                    <h3>社群創作列表</h3>
+                    
+                    <!-- 篩選控制 -->
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="communityTypeFilter" style="display: block; margin-bottom: 0.25rem; font-size: 0.9rem;">篩選類型：</label>
+                            <select id="communityTypeFilter" style="width: 100%;">
+                                <option value="all">全部類型</option>
+                                <option value="樂譜">樂譜</option>
+                                <option value="繪畫">繪畫</option>
+                                <option value="文章">文章</option>
+                                <option value="影片">影片</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        
+                        <div style="align-self: flex-end;">
+                            <button type="button" class="btn btn-primary" onclick="loadCommunity(true)" style="padding: 0.5rem 1rem;">
+                                <i class="fas fa-filter"></i> 應用篩選
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="admin-content-table">
+                            <thead>
+                                <tr>
+                                    <th>標題</th>
+                                    <th>作者</th>
+                                    <th>類型</th>
+                                    <th>點讚數</th>
+                                    <th>檢舉數</th>
+                                    <th>狀態</th>
+                                    <th>建立時間</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="communityTableBody">
+                                <tr><td colspan="8" style="text-align: center;">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 創作者管理 -->
+                <div id="creatorsTab" class="admin-tab-content" style="display: none;">
+                    <h3>創作者列表</h3>
+                    
+                    <!-- 篩選控制 -->
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="creatorTypeFilter" style="display: block; margin-bottom: 0.25rem; font-size: 0.9rem;">篩選類型：</label>
+                            <select id="creatorTypeFilter" style="width: 100%;">
+                                <option value="all">全部類型</option>
+                                <option value="YouTuber">YouTuber</option>
+                                <option value="繪師">繪師</option>
+                                <option value="音樂家">音樂家</option>
+                                <option value="收集家">收集家</option>
+                                <option value="攻略作者">攻略作者</option>
+                            </select>
+                        </div>
+                        
+                        <div style="align-self: flex-end;">
+                            <button type="button" class="btn btn-primary" onclick="loadCreators(true)" style="padding: 0.5rem 1rem;">
+                                <i class="fas fa-filter"></i> 應用篩選
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="admin-content-table">
+                            <thead>
+                                <tr>
+                                    <th>名稱</th>
+                                    <th>類型</th>
+                                    <th>描述</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="creatorsTableBody">
+                                <tr><td colspan="4" style="text-align: center;">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 檢舉管理 -->
+                <div id="reportsTab" class="admin-tab-content" style="display: none;">
+                    <h3>檢舉列表</h3>
+                    
+                    <!-- 篩選控制 -->
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="reportStatusFilter" style="display: block; margin-bottom: 0.25rem; font-size: 0.9rem;">篩選狀態：</label>
+                            <select id="reportStatusFilter" style="width: 100%;">
+                                <option value="all">全部狀態</option>
+                                <option value="pending">待處理</option>
+                                <option value="resolved">已處理</option>
+                            </select>
+                        </div>
+                        
+                        <div style="align-self: flex-end;">
+                            <button type="button" class="btn btn-primary" onclick="loadReports(true)" style="padding: 0.5rem 1rem;">
+                                <i class="fas fa-filter"></i> 應用篩選
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="admin-content-table">
+                            <thead>
+                                <tr>
+                                    <th>內容標題</th>
+                                    <th>類型</th>
+                                    <th>檢舉原因</th>
+                                    <th>檢舉IP</th>
+                                    <th>狀態</th>
+                                    <th>時間</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportsTableBody">
+                                <tr><td colspan="7" style="text-align: center;">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 聯絡訊息 -->
+                <div id="contactsTab" class="admin-tab-content" style="display: none;">
+                    <h3>聯絡訊息列表</h3>
+                    
+                    <!-- 篩選控制 -->
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label for="contactStatusFilter" style="display: block; margin-bottom: 0.25rem; font-size: 0.9rem;">篩選狀態：</label>
+                            <select id="contactStatusFilter" style="width: 100%;">
+                                <option value="all">全部狀態</option>
+                                <option value="unread">未讀</option>
+                                <option value="read">已讀</option>
+                            </select>
+                        </div>
+                        
+                        <div style="align-self: flex-end;">
+                            <button type="button" class="btn btn-primary" onclick="loadContacts(true)" style="padding: 0.5rem 1rem;">
+                                <i class="fas fa-filter"></i> 應用篩選
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="admin-content-table">
+                            <thead>
+                                <tr>
+                                    <th>郵件</th>
+                                    <th>訊息</th>
+                                    <th>狀態</th>
+                                    <th>時間</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contactsTableBody">
+                                <tr><td colspan="5" style="text-align: center;">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 系統設定 -->
+                <div id="settingsTab" class="admin-tab-content" style="display: none;">
+                    <h3>系統設定</h3>
+                    
+                    <!-- 每日任務時間設定 -->
+                    <div style="background: white; padding: 2rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <h4 style="margin-top: 0; color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
+                            <i class="fas fa-clock"></i> 每日任務時間配置
+                        </h4>
+                        <p style="color: #666; margin-bottom: 1.5rem;">設定每日任務的重置時間，當使用者新增任務時，系統會自動設定過期時間為明天的這個時間。</p>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 600px;">
+                            <div class="form-group">
+                                <label for="taskResetHour" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">小時 (0-23)</label>
+                                <select id="taskResetHour" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;">
+                                    <option value="0">00:00</option>
+                                    <option value="1">01:00</option>
+                                    <option value="2">02:00</option>
+                                    <option value="3">03:00</option>
+                                    <option value="4">04:00</option>
+                                    <option value="5">05:00</option>
+                                    <option value="6">06:00</option>
+                                    <option value="7">07:00</option>
+                                    <option value="8">08:00</option>
+                                    <option value="9">09:00</option>
+                                    <option value="10">10:00</option>
+                                    <option value="11">11:00</option>
+                                    <option value="12">12:00</option>
+                                    <option value="13">13:00</option>
+                                    <option value="14">14:00</option>
+                                    <option value="15" selected>15:00 (預設)</option>
+                                    <option value="16">16:00</option>
+                                    <option value="17">17:00</option>
+                                    <option value="18">18:00</option>
+                                    <option value="19">19:00</option>
+                                    <option value="20">20:00</option>
+                                    <option value="21">21:00</option>
+                                    <option value="22">22:00</option>
+                                    <option value="23">23:00</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="taskResetMinute" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">分鐘 (0-59)</label>
+                                <select id="taskResetMinute" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;">
+                                    <option value="0" selected>00</option>
+                                    <option value="15">15</option>
+                                    <option value="30">30</option>
+                                    <option value="45">45</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #e3f2fd; border-radius: 5px;">
+                            <p style="margin: 0; color: #1976d2; font-size: 0.95rem;">
+                                <i class="fas fa-info-circle"></i> 當前設定：每日任務將於 <strong id="currentResetTime">下午3點</strong> 重置
+                            </p>
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem;">
+                            <button type="button" class="btn btn-primary" onclick="saveTaskTimeConfig()" style="padding: 0.75rem 2rem; font-size: 1rem;">
+                                <i class="fas fa-save"></i> 儲存設定
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 卡片內容設定 -->
+                    <div style="background: white; padding: 2rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <h4 style="margin-top: 0; color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
+                            <i class="fas fa-edit"></i> 卡片內容設定
+                        </h4>
+                        <p style="color: #666; margin-bottom: 1.5rem;">設定首頁卡片的顯示內容（標題是固定的），修改後即時生效。</p>
+                        
+                        <div style="display: grid; gap: 1.5rem;">
+                            <!-- 季節蠟燭設定 -->
+                            <div style="border: 2px solid #ff9800; padding: 1.5rem; border-radius: 8px; background: #fff8e1;">
+                                <h5 style="margin: 0 0 1rem 0; color: #ff9800;">
+                                    <i class="fas fa-fire"></i> 季節蠟燭設定
+                                </h5>
+                                
+                                <div class="form-group" style="margin-bottom: 1rem;">
+                                    <label for="seasonName" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">季節名稱</label>
+                                    <input type="text" id="seasonName" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;" placeholder="例：預言季節">
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <div class="form-group">
+                                        <label for="seasonStartDate" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">開始日期</label>
+                                        <input type="date" id="seasonStartDate" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="seasonEndDate" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">結束日期</label>
+                                        <input type="date" id="seasonEndDate" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;">
+                                    </div>
+                                </div>
+                                
+                                <small style="color: #e65100; display: block; margin-top: 0.5rem;">
+                                    <i class="fas fa-info-circle"></i> 系統會自動計算剩餘天數並顯示「季節名稱 + 剩餘X天」
+                                </small>
+                            </div>
+                            
+                            <!-- 大蠟燭堆設定 -->
+                            <div style="border: 2px solid #4caf50; padding: 1.5rem; border-radius: 8px; background: #f1f8e9;">
+                                <h5 style="margin: 0 0 1rem 0; color: #4caf50;">
+                                    <i class="fas fa-map-marked-alt"></i> 大蠟燭堆設定
+                                </h5>
+                                
+                                <div class="form-group">
+                                    <label for="bigCandleText" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">顯示文字</label>
+                                    <input type="text" id="bigCandleText" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;" placeholder="例：每日隨機刷新">
+                                    <small style="color: #1b5e20; display: block; margin-top: 0.5rem;">顯示在綠色卡片中，可自由輸入任何文字</small>
+                                </div>
+                            </div>
+                            
+                            <!-- 資料來源連結設定 -->
+                            <div style="border: 2px solid #2196f3; padding: 1.5rem; border-radius: 8px; background: #e3f2fd;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                    <h5 style="margin: 0; color: #2196f3;">
+                                        <i class="fas fa-link"></i> 資料來源設定
+                                    </h5>
+                                    <button type="button" onclick="addSourceLinkRow()" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">
+                                        <i class="fas fa-plus"></i> 新增連結
+                                    </button>
+                                </div>
+                                
+                                <div id="sourceLinksContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+                                    <!-- 連結列表將由 JS 動態生成 -->
+                                </div>
+                            </div>
+                            
+                            <style>
+                                .source-link-row {
+                                    display: grid;
+                                    grid-template-columns: 1fr 1fr auto;
+                                    gap: 0.75rem;
+                                    padding: 1rem;
+                                    background: white;
+                                    border-radius: 8px;
+                                    border: 1px solid #ddd;
+                                }
+                                
+                                .source-link-row input[type="text"] {
+                                    background: #fff3e0;
+                                    border: 2px solid #ff9800;
+                                }
+                                
+                                .source-link-row input[type="url"] {
+                                    background: #e8f5e9;
+                                    border: 2px solid #4caf50;
+                                }
+                                
+                                .source-link-row input {
+                                    padding: 0.75rem;
+                                    border-radius: 5px;
+                                    font-size: 1rem;
+                                }
+                                
+                                .source-link-row .btn-delete {
+                                    align-self: center;
+                                    padding: 0.75rem;
+                                    background: #f44336;
+                                    color: white;
+                                    border: none;
+                                    border-radius: 5px;
+                                    cursor: pointer;
+                                    transition: all 0.3s;
+                                }
+                                
+                                .source-link-row .btn-delete:hover {
+                                    background: #d32f2f;
+                                }
+                                
+                                @media (max-width: 768px) {
+                                    .source-link-row {
+                                        grid-template-columns: 1fr;
+                                    }
+                                    
+                                    .source-link-row .btn-delete {
+                                        width: 100%;
+                                    }
+                                }
+                            </style>
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #fff3e0; border-radius: 5px;">
+                            <p style="margin: 0; color: #f57c00; font-size: 0.95rem;">
+                                <i class="fas fa-info-circle"></i> 修改後會即時生效，使用者重新載入頁面即可看到新內容
+                            </p>
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem;">
+                            <button type="button" class="btn btn-primary" onclick="saveFrontendTextConfig()" style="padding: 0.75rem 2rem; font-size: 1rem;">
+                                <i class="fas fa-save"></i> 儲存文字設定
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編輯模態視窗 -->
+    <div id="editModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <span class="close">&times;</span>
+            <h2 id="editModalTitle">編輯內容</h2>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <input type="hidden" id="editType">
+                
+                <div class="form-group">
+                    <label for="editTitle">標題 *</label>
+                    <input type="text" id="editTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCategory">分類 *</label>
+                    <select id="editCategory" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editAuthor">作者名稱</label>
+                    <input type="text" id="editAuthor" placeholder="留空或選擇匿名">
+                    <small style="color: #666;">如果作者名稱重複，建議加上數字或其他標示</small>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="editIsAnonymous">
+                        匿名發布
+                    </label>
+                </div>
+
+                <!-- Markdown 編輯器 -->
+                <div class="form-group">
+                    <label for="editContent">內容 * (支援 Markdown)</label>
+                    <div class="markdown-editor-wrapper">
+                        <div class="markdown-toolbar">
+                            <button type="button" onclick="insertMarkdown('bold')">
+                                <i class="fas fa-bold"></i> 粗體
+                            </button>
+                            <button type="button" onclick="insertMarkdown('italic')">
+                                <i class="fas fa-italic"></i> 斜體
+                            </button>
+                            <button type="button" onclick="insertMarkdown('heading')">
+                                <i class="fas fa-heading"></i> 標題
+                            </button>
+                            <button type="button" onclick="insertMarkdown('link')">
+                                <i class="fas fa-link"></i> 連結
+                            </button>
+                            <button type="button" onclick="insertMarkdown('list')">
+                                <i class="fas fa-list"></i> 列表
+                            </button>
+                            <button type="button" onclick="insertMarkdown('code')">
+                                <i class="fas fa-code"></i> 代碼
+                            </button>
+                        </div>
+                        <textarea id="editContent" rows="15" required></textarea>
+                    </div>
+                </div>
+
+                <!-- 圖片上傳 -->
+                <div class="form-group">
+                    <label>圖片上傳 (拖曳或點擊上傳，單張限制 2MB)</label>
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>拖曳圖片到此處或點擊上傳</p>
+                        <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+                    </div>
+                    <div class="image-preview-container" id="imagePreviewContainer"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCoverImage">封面圖片網址</label>
+                    <input type="url" id="editCoverImage">
+                </div>
+
+                <!-- 顯示時間設定 -->
+                <div class="form-group">
+                    <label>顯示時間設定 (留空則永久顯示)</label>
+                    <div class="time-range-group">
+                        <div class="form-group">
+                            <label for="editStartTime">開始時間</label>
+                            <input type="datetime-local" id="editStartTime">
+                        </div>
+                        <div class="form-group">
+                            <label for="editEndTime">結束時間</label>
+                            <input type="datetime-local" id="editEndTime">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="editIsPublished" checked>
+                        發布
+                    </label>
+                </div>
+
+                <div class="copyright-notice" style="margin: 1rem 0;">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>版權聲明：</strong>本網站不負責版權維護，如有侵權內容將會刪除。
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Marked.js for Markdown preview -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="src/config.js"></script>
+    <script src="src/custom-select.js"></script>
+    <script src="src/admin.js"></script>
+</body>
+</html>
